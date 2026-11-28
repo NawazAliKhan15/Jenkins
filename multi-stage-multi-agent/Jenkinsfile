@@ -1,25 +1,32 @@
 pipeline {
-  agent none
-  stages {
-    stage('Back-end') {
-      agent {
-       HEAD
-        docker { image 'maven:3.9.9-eclipse-temurin-11' }
+    agent none
 
-        maven:3.9.9-eclipse-temurin-11
-     }   
-      }
-      steps {
-        sh 'mvn --version'
-      }
+    stages {
+
+        stage('Back-end') {
+            agent {
+                docker {
+                    image 'maven:3.9.9-eclipse-temurin-11'
+                }
+            }
+
+            steps {
+                echo 'Checking Maven version'
+                sh 'mvn --version'
+            }
+        }
+
+        stage('Front-end') {
+            agent {
+                docker {
+                    image 'node:16-alpine'
+                }
+            }
+
+            steps {
+                echo 'Checking Node.js version'
+                sh 'node --version'
+            }
+        }
     }
-    stage('Front-end') {
-      agent {
-        docker { image 'node:16-alpine' }
-      }
-      steps {
-        sh 'node --version'
-      }
-    }
-  }
 }
