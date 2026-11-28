@@ -6,43 +6,50 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
-                echo 'Starting Employee Management CI Pipeline'
-                echo 'Source code is checked out by Jenkins'
+                echo 'Employee Management source code checked out'
+                sh 'pwd'
+                sh 'ls -la'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Compiling Java application'
-                sh 'mvn -B clean compile'
+                dir('employee-management') {
+                    echo 'Compiling Java application'
+                    sh 'mvn -B clean compile'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running JUnit automated tests'
-                sh 'mvn -B test'
+                dir('employee-management') {
+                    echo 'Running JUnit automated tests'
+                    sh 'mvn -B test'
+                }
             }
             post {
                 always {
-                    junit 'target/surefire-reports/*.xml'
+                    junit 'employee-management/target/surefire-reports/*.xml'
                 }
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Packaging Employee Management application'
-                sh 'mvn -B package -DskipTests'
+                dir('employee-management') {
+                    echo 'Packaging Employee Management application'
+                    sh 'mvn -B package -DskipTests'
+                }
             }
         }
 
         stage('Archive') {
             steps {
-                echo 'Archiving generated JAR file'
-                archiveArtifacts artifacts: 'target/*.jar',
+                archiveArtifacts artifacts: 'employee-management/target/*.jar',
                                  fingerprint: true
             }
         }
@@ -52,8 +59,10 @@ pipeline {
         success {
             echo 'SUCCESS: Employee Management pipeline completed!'
         }
+
         failure {
-            echo 'FAILURE: Please check the Jenkins console output.'
+            echo 'FAILURE: Please check Jenkins Console Output.'
         }
     }
 }
+
