@@ -1,0 +1,59 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Starting Employee Management CI Pipeline'
+                echo 'Source code is checked out by Jenkins'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Compiling Java application'
+                sh 'mvn -B clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running JUnit automated tests'
+                sh 'mvn -B test'
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                echo 'Packaging Employee Management application'
+                sh 'mvn -B package -DskipTests'
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                echo 'Archiving generated JAR file'
+                archiveArtifacts artifacts: 'target/*.jar',
+                                 fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: Employee Management pipeline completed!'
+        }
+        failure {
+            echo 'FAILURE: Please check the Jenkins console output.'
+        }
+    }
+}
